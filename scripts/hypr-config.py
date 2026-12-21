@@ -17,10 +17,12 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from engine.color_math import is_valid_hex, normalize_hex  # noqa: E402
 from engine.reloader import reload_all  # noqa: E402
 from engine.renderer import render_all, render_icon_overrides  # noqa: E402
 from engine.schema import (  # noqa: E402
     DEFAULTS_PATH,
+    POWER_ACTIONS,
     PRESETS_PATH,
     SECTIONS,
     USER_CONFIG_PATH,
@@ -31,6 +33,8 @@ from engine.schema import (  # noqa: E402
     resolve_palette,
     save_config,
     set_value,
+    validate_config,
+    validate_keybinds,
 )
 
 
@@ -85,6 +89,7 @@ def _cmd_list(user_path: Path, as_json: bool) -> int:
                     "on_primary_contrast": palette.on_primary_ratio,
                     "primary_text_contrast": palette.primary_text_ratio,
                     "presets": presets,
+                    "power_actions": list(POWER_ACTIONS),
                 },
                 indent=2,
             )
@@ -197,6 +202,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser(
         "render", parents=[sub_common], help="Render all target configs from active user.toml"
     )
+    sub.add_parser(
+        "apply-json",
+        parents=[sub_common],
+        help="Validate and apply full config JSON from stdin (used by native hypr-settings)",
+    )
     return parser
 
 
@@ -276,7 +286,10 @@ def main(argv: list[str] | None = None) -> int:
                 preset_override=args.preset_override,
                 mode_override=args.mode_override,
             )
-            print(f"Reset ALL sections to factory defaults and rendered {len(written)} files into {output_root}")
+            if args.json:
+                print(json.dumps({"config": saved, "rendered": len(written)}, indent=2))
+            else:
+                print(f"Reset ALL sections to factory defaults and rendered {len(written)} files into {output_root}")
             return 0
 
         if args.command == "reset-section":
@@ -290,7 +303,38 @@ def main(argv: list[str] | None = None) -> int:
                 preset_override=args.preset_override,
                 mode_override=args.mode_override,
             )
-            print(f"Reset section '{args.section}' and rendered {len(written)} files into {output_root}")
+            if args.json:
+                print(json.dumps({"config": saved, "rendered": len(written)}, indent=2))
+            else:
+                print(f"Reset section '{args.section}' and rendered {len(written)} files into {output_root}")
+            return 0
+
+        if args.command == "apply-json":
+            raw = sys.stdin.read()
+            payload = json.loads(raw)
+            if not isinstance(payload, dict):
+                raise ValueError("Expected JSON object on stdin")
+            custom = str(payload.get("theme", {}).get("custom_primary_hex", "")).strip()
+            if custom:
+                if not is_valid_hex(custom):
+                    raise ValueError(f"Invalid hex color: {custom}")
+                payload.setdefault("theme", {})["custom_primary_hex"] = normalize_hex(custom)
+            kb_errs = validate_keybinds(payload.get("keybinds", {}))
+            if kb_errs:
+                raise ValueError(kb_errs[0])
+            validated = validate_config(payload)
+            saved = save_config(validated, user_path=user_path)
+            written = _sync_and_render(
+                saved,
+                output_root,
+                render_only,
+                preset_override=args.preset_override,
+                mode_override=args.mode_override,
+            )
+            if args.json:
+                print(json.dumps({"config": saved, "rendered": len(written)}, indent=2))
+            else:
+                print(f"Applied config JSON and rendered {len(written)} files into {output_root}")
             return 0
 
         if args.command == "render":

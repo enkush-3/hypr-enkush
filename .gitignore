@@ -10,6 +10,7 @@ venv/
 apps/powermenu/hypr-powermenu
 apps/popovers/hypr-popover
 apps/screenshot/hypr-freeze-overlay
+apps/settings/hypr-settings
 
 # Transient logs, backups, and runtime state
 *.log

@@ -669,6 +669,15 @@ build_native_apps() {
     else
         echo "Up to date: $REPO_ROOT/apps/screenshot/hypr-freeze-overlay"
     fi
+
+    if [ -f "$REPO_ROOT/apps/settings/build.sh" ] && plugin_needs_build \
+        "$REPO_ROOT/apps/settings/hypr-settings" \
+        "$REPO_ROOT/apps/settings/hypr_settings.cpp"; then
+        echo "Building hypr-settings..."
+        bash "$REPO_ROOT/apps/settings/build.sh"
+    else
+        echo "Up to date: $REPO_ROOT/apps/settings/hypr-settings"
+    fi
 }
 
 TARGETS=(hypr waybar rofi swaync)
@@ -688,9 +697,9 @@ print_plan() {
         echo "  SKIP  $XDG_CFG/kitty (pass --include-kitty to link colors.conf only)"
     fi
     echo "  BUILD CFFI plugins if missing or outdated (libgrouped_taskbar.so, libsliding_workspaces.so)"
-    echo "  BUILD Native GTK4 apps if missing or outdated (hypr-powermenu, hypr-popover, hypr-freeze-overlay)"
+    echo "  BUILD Native GTK4 apps if missing or outdated (hypr-powermenu, hypr-popover, hypr-freeze-overlay, hypr-settings)"
     echo "  REND  hypr-config.py render --render-only (preserves config/user.toml)"
-    echo "  WRAP  $LOCAL_BIN/hypr-settings   -> $REPO_ROOT/apps/settings/hypr_settings.py"
+    echo "  WRAP  $LOCAL_BIN/hypr-settings   -> $REPO_ROOT/apps/settings/hypr-settings"
     echo "  WRAP  $LOCAL_BIN/hypr-powermenu  -> $REPO_ROOT/apps/powermenu/hypr-powermenu"
     echo "  WRAP  $LOCAL_BIN/hypr-config     -> $REPO_ROOT/scripts/hypr-config.py"
     echo "  MKDIR $XDG_DATA/hyprland-enkush/applications $XDG_CACHE/hyprland-enkush"
@@ -760,7 +769,7 @@ apply_install() {
     cat > "$LOCAL_BIN/hypr-settings" <<EOF
 #!/usr/bin/env bash
 export PATH="\$HOME/.local/bin:/usr/local/bin:\$PATH"
-exec python3 "$REPO_ROOT/apps/settings/hypr_settings.py" "\$@"
+exec "$REPO_ROOT/apps/settings/hypr-settings" "\$@"
 EOF
     cat > "$LOCAL_BIN/hypr-powermenu" <<EOF
 #!/usr/bin/env bash
@@ -774,7 +783,7 @@ exec python3 "$REPO_ROOT/scripts/hypr-config.py" "\$@"
 EOF
     chmod +x "$LOCAL_BIN/hypr-settings" "$LOCAL_BIN/hypr-powermenu" "$LOCAL_BIN/hypr-config"
     chmod +x "$REPO_ROOT/install.sh" "$REPO_ROOT/scripts/hypr-config.py" \
-        "$REPO_ROOT/apps/settings/hypr_settings.py" \
+        "$REPO_ROOT/apps/settings/build.sh" \
         "$REPO_ROOT/apps/powermenu/build.sh" \
         "$REPO_ROOT/apps/popovers/build.sh" \
         "$REPO_ROOT/apps/screenshot/build.sh" \

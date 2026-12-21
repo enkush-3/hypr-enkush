@@ -53,7 +53,7 @@ user = "config/user.toml"
 "greeter/sddm-enkush" = "/usr/share/sddm/themes/sddm-enkush (opt-in via --install-greeter)"
 
 [wrappers]
-hypr-settings = "apps/settings/hypr_settings.py"
+hypr-settings = "apps/settings/hypr-settings"
 hypr-powermenu = "apps/powermenu/hypr-powermenu"
 hypr-config = "scripts/hypr-config.py"
 
