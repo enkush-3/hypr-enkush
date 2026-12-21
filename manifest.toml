@@ -1,0 +1,69 @@
+[meta]
+name = "hyprland-enkush"
+version = "1.0.0"
+description = "Modular, dynamically configurable Hyprland 0.53+ desktop suite with single-primary presets, GTK4 modals, and SDDM greeter"
+author = "enkush"
+target_compositor = "Hyprland >= 0.53"
+default_preset = "electric_violet"
+
+[dependencies]
+core = [
+    "hyprland",
+    "waybar",
+    "rofi",
+    "sway-notification-center",
+    "hyprlock",
+    "hypridle",
+    "hyprpaper",
+    "grim",
+    "slurp",
+    "swappy",
+    "wl-clipboard",
+    "python3-gi",
+    "gir1.2-gtk-4.0",
+    "gir1.2-gtk4layershell-1.0",
+    "papirus-icon-theme",
+    "fonts-noto-core",
+    "jq",
+    "curl",
+]
+fonts = [
+    "JetBrainsMono Nerd Font",
+    "Noto Sans",
+]
+optional = [
+    "sddm",
+    "policykit-1-gnome",
+    "polkit-kde-agent-1",
+    "satty",
+    "btop",
+]
+
+[configs]
+defaults = "config/defaults.toml"
+presets = "config/presets.toml"
+user = "config/user.toml"
+
+[mappings]
+".config/hypr" = "$XDG_CONFIG_HOME/hypr"
+".config/waybar" = "$XDG_CONFIG_HOME/waybar"
+".config/rofi" = "$XDG_CONFIG_HOME/rofi"
+".config/swaync" = "$XDG_CONFIG_HOME/swaync"
+".config/kitty/colors.conf" = "$XDG_CONFIG_HOME/kitty/colors.conf (opt-in via --include-kitty)"
+"greeter/sddm-enkush" = "/usr/share/sddm/themes/sddm-enkush (opt-in via --install-greeter)"
+
+[wrappers]
+hypr-settings = "apps/settings/hypr_settings.py"
+hypr-powermenu = "apps/powermenu/powermenu.py"
+hypr-config = "scripts/hypr-config.py"
+
+[presets]
+1 = "electric_violet (#7C3AED) [Default]"
+2 = "cobalt_blue (#3B82F6)"
+3 = "cyber_teal (#14B8A6)"
+4 = "ember_peach (#F97316)"
+5 = "neon_rose (#F43F5E)"
+
+[wallpapers]
+primary_dir = "$HOME/Pictures/wallpapers"
+fallback_dir = "$HOME/Pictures/wallpaper"

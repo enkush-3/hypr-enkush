@@ -1,0 +1,46 @@
+# Single-primary color presets for hyprland-enkush.
+# Shared neutral dark tokens + 5 primary accent presets.
+
+default_preset = "electric_violet"
+
+[neutrals]
+bg = "#0F111E"
+mantle = "#0B0D18"
+surface = "#171B2E"
+surface_alt = "#1F243D"
+overlay = "#2B3252"
+text = "#F1F5F9"
+subtext = "#94A3B8"
+critical = "#EF4444"
+warning = "#F59E0B"
+success = "#10B981"
+
+[presets.electric_violet]
+index = 1
+label = "Electric Violet"
+primary = "#7C3AED"
+description = "Default vibrant electric violet matching the reference suite"
+
+[presets.cobalt_blue]
+index = 2
+label = "Cobalt Blue"
+primary = "#3B82F6"
+description = "Crisp cobalt blue accent on deep navy surfaces"
+
+[presets.cyber_teal]
+index = 3
+label = "Cyber Teal"
+primary = "#14B8A6"
+description = "Clean cyber teal accent with high contrast"
+
+[presets.ember_peach]
+index = 4
+label = "Ember Peach"
+primary = "#F97316"
+description = "Warm ember orange accent on cool dark surfaces"
+
+[presets.neon_rose]
+index = 5
+label = "Neon Rose"
+primary = "#F43F5E"
+description = "Vivid neon rose accent with strong legibility"

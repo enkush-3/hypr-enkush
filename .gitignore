@@ -1,0 +1,20 @@
+# Python bytecode & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Compiled native Waybar CFFI plugins (rebuilt locally via apps/*/build.sh)
+*.so
+
+# Transient logs, backups, and runtime state
+*.log
+*.bak
+*.tmp
+.config-backup-*/
+
+# Note on config/user.toml:
+# config/defaults.toml is the immutable factory baseline.
+# Local user overrides stay excluded from git commits:
+config/user.toml

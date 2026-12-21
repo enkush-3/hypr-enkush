@@ -1,0 +1,78 @@
+# Immutable factory defaults for hyprland-enkush.
+# NEVER modify this file programmatically — it is the source of truth
+# for "Reset to Default" (global and per-section).
+
+[theme]
+primary_preset = "electric_violet"
+custom_primary_hex = ""
+mode = "dark"
+sync_gtk_apps = true
+
+[typography]
+font_family = "JetBrainsMono Nerd Font"
+fallback_font = "Noto Sans"
+ui_font_size = 12
+bar_font_size = 12
+lock_clock_size = 84
+
+[appearance]
+gaps_in = 0
+gaps_out = 0
+rounding = 0
+border_size = 1
+modal_rounding = 12
+modal_border_size = 2
+modal_blur_enabled = true
+modal_opacity = 0.88
+blur_enabled = true
+blur_passes = 2
+blur_size = 6
+bar_opacity = 0.92
+shadow_enabled = true
+animations_enabled = true
+monitor_scale = 1.66666
+xwayland_force_zero_scaling = true
+
+[apps]
+terminal = "kitty"
+browser = "zen-browser"
+file_manager = "nautilus"
+gnome_settings = "env XDG_CURRENT_DESKTOP=GNOME gnome-control-center"
+hypr_settings = "hypr-settings"
+system_monitor = "kitty -e btop"
+
+[keybinds]
+terminal = "SUPER, Q"
+close_modal_or_window = "SUPER, C"
+app_launcher = "SUPER, R"
+browser = "SUPER, W"
+file_manager = "SUPER, E"
+hypr_settings = "SUPER, A"
+gnome_settings = "SUPER, S"
+lock_screen = "SUPER, L"
+power_menu = "SUPER, M"
+notifications = "SUPER, N"
+dnd_toggle = "SUPER SHIFT, N"
+toggle_layout = "SUPER, Space"
+toggle_floating = "SUPER, V"
+fullscreen = "SUPER, F"
+cycle_primary_color = "SUPER SHIFT, T"
+primary_color_menu = "SUPER CTRL, T"
+wallpaper_next = "SUPER SHIFT, W"
+wallpaper_random = "SUPER CTRL, W"
+screenshot_region = ", Print"
+screenshot_full = "SHIFT, Print"
+
+[power_menu]
+cooldown_seconds = 15
+default_action = "lock"
+
+[widgets]
+weather_city = "Ulaanbaatar"
+kb_layouts = "us,mn"
+kb_xkb_toggle = "grp:alt_shift_toggle"
+wallpaper_dir = "$HOME/Pictures/wallpapers"
+
+[icons]
+icon_theme = "Papirus-Dark"
+app_icon_overrides = {}
