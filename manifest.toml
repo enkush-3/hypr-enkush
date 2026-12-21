@@ -36,8 +36,8 @@ core = [
     "curl",
 ]
 fonts = [
-    "JetBrainsMono Nerd Font",
-    "Noto Sans",
+    "JetBrainsMono Nerd Font (manual Nerd Fonts release archive — apt fonts-jetbrains-mono lacks glyphs)",
+    "Noto Sans (apt: fonts-noto-core)",
 ]
 optional = [
     "sddm",

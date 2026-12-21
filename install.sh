@@ -34,13 +34,13 @@ for arg in "$@"; do
 Usage: bash install.sh [OPTION]
 
 Options:
-  --dry-run             Print dependency table + install plan with zero changes (default)
-  --check, --check-deps Read-only categorized audit of packages, plugins, services, fonts, cursors
+  --dry-run             Print dependency table + install plan with zero changes (default when no flag is given)
+  --check, --check-deps Read-only categorized audit of base plumbing, packages, plugins, services, fonts, cursors
   --install-deps        Interactively install missing apt packages (GNOME ecosystem; protects source Waybar)
   --enable-services     Interactively enable/start Bluetooth, NetworkManager, PipeWire & check rfkill
-  --apply               Build outdated CFFI plugins, render configs (keeps user.toml), back up & symlink
+  --apply               Build outdated CFFI plugins & native GTK4 apps, render configs (keeps user.toml), back up & symlink
   --include-kitty       Also symlink .config/kitty/colors.conf (never touches kitty.conf)
-  --install-greeter     Opt-in interactive SDDM theme copy to /usr/share/sddm/themes/
+  --install-greeter     Opt-in interactive SDDM theme copy to /usr/share/sddm/themes/ (checks QML6 deps)
   --extract-wallpapers  Non-destructive unzip -n if a .zip archive exists in wallpaper dir
 EOF
             exit 0
@@ -81,15 +81,13 @@ bin_path() {
 pkg_installed() {
     local pkg="$1"
     command -v dpkg-query >/dev/null 2>&1 || return 1
-    local status
-    status="$(dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true)"
-    [ "$status" = "install ok installed" ]
+    dpkg-query -W -f='${Status}\n' "$pkg" 2>/dev/null | grep -qx 'install ok installed'
 }
 
 pkg_version() {
     local pkg="$1"
     command -v dpkg-query >/dev/null 2>&1 || return 0
-    dpkg-query -W -f='${Version}' "$pkg" 2>/dev/null || true
+    dpkg-query -W -f='${Version}\n' "$pkg" 2>/dev/null | head -n 1 || true
 }
 
 check_bin_row() {
@@ -249,6 +247,45 @@ check_deps() {
     MISSING_REQ_COUNT=0
     MISSING_OPT_COUNT=0
 
+    echo "=== [0] Ubuntu Server Base Plumbing ==="
+    check_pkg_row "dbus-user-session" "dbus-user-session"
+    check_pkg_row "libpam-systemd" "libpam-systemd"
+    check_pkg_row "procps (pgrep/pkill)" "procps"
+    check_pkg_row "libglib2.0-bin (gsettings)" "libglib2.0-bin"
+    check_pkg_row "fontconfig (fc-list/fc-cache)" "fontconfig"
+    check_pkg_row "mesa-vulkan-drivers" "mesa-vulkan-drivers"
+    check_pkg_row "libegl1" "libegl1"
+    check_pkg_row "wpasupplicant (Wi-Fi)" "wpasupplicant"
+    check_pkg_row "wireless-regdb (Wi-Fi)" "wireless-regdb"
+    check_pkg_row "xdg-user-dirs" "xdg-user-dirs"
+    check_pkg_row "xdg-utils (xdg-open)" "xdg-utils"
+    check_pkg_row "pciutils (lspci)" "pciutils"
+    if [ -d /etc/netplan ]; then
+        shopt -s nullglob
+        local np_files=(/etc/netplan/*.yaml /etc/netplan/*.yml)
+        shopt -u nullglob
+        if [ "${#np_files[@]}" -gt 0 ]; then
+            local np_readable=0 np_has_nm=0 npf
+            for npf in "${np_files[@]}"; do
+                if [ -r "$npf" ]; then
+                    np_readable=1
+                    if grep -Eq 'renderer:[[:space:]]*NetworkManager' "$npf" 2>/dev/null; then
+                        np_has_nm=1
+                        break
+                    fi
+                fi
+            done
+            if [ "$np_readable" -eq 0 ]; then
+                printf "  [INFO]    %-34s /etc/netplan/*.yaml unreadable without sudo (verify renderer: NetworkManager)\n" "netplan renderer"
+            elif [ "$np_has_nm" -eq 1 ]; then
+                printf "  [OK]      %-34s renderer: NetworkManager\n" "netplan renderer"
+            else
+                printf "  [WARN]    %-34s missing 'renderer: NetworkManager' (nmcli/Wi-Fi popover will not manage interfaces)\n" "netplan renderer"
+            fi
+        fi
+    fi
+
+    echo ""
     echo "=== [1] Core Hyprland & Wayland Session ==="
     check_bin_row "Hyprland" "Hyprland" "hyprland"
     check_bin_row "hyprlock" "hyprlock" "hyprlock"
@@ -318,39 +355,45 @@ check_deps() {
 
     if plugin_needs_build "$REPO_ROOT/apps/taskbar/libgrouped_taskbar.so" \
         "$REPO_ROOT/apps/taskbar/grouped_taskbar.cpp" \
-        "$REPO_ROOT/apps/common/waybar_cffi_module.h"; then
+        "$REPO_ROOT/apps/common/waybar_cffi_module.h" \
+        "$REPO_ROOT/apps/taskbar/build.sh"; then
         printf "  [WARN]    %-34s missing or outdated (rebuild via apps/taskbar/build.sh)\n" "libgrouped_taskbar.so"
     else
         printf "  [OK]      %-34s up to date\n" "libgrouped_taskbar.so"
     fi
     if plugin_needs_build "$REPO_ROOT/apps/workspaces/libsliding_workspaces.so" \
         "$REPO_ROOT/apps/workspaces/sliding_workspaces.cpp" \
-        "$REPO_ROOT/apps/common/waybar_cffi_module.h"; then
+        "$REPO_ROOT/apps/common/waybar_cffi_module.h" \
+        "$REPO_ROOT/apps/workspaces/build.sh"; then
         printf "  [WARN]    %-34s missing or outdated (rebuild via apps/workspaces/build.sh)\n" "libsliding_workspaces.so"
     else
         printf "  [OK]      %-34s up to date\n" "libsliding_workspaces.so"
     fi
 
     if plugin_needs_build "$REPO_ROOT/apps/powermenu/hypr-powermenu" \
-        "$REPO_ROOT/apps/powermenu/powermenu.cpp"; then
+        "$REPO_ROOT/apps/powermenu/powermenu.cpp" \
+        "$REPO_ROOT/apps/powermenu/build.sh"; then
         printf "  [WARN]    %-34s missing or outdated (rebuild via apps/powermenu/build.sh)\n" "hypr-powermenu"
     else
         printf "  [OK]      %-34s up to date\n" "hypr-powermenu"
     fi
     if plugin_needs_build "$REPO_ROOT/apps/popovers/hypr-popover" \
-        "$REPO_ROOT/apps/popovers/quick_popover.cpp"; then
+        "$REPO_ROOT/apps/popovers/quick_popover.cpp" \
+        "$REPO_ROOT/apps/popovers/build.sh"; then
         printf "  [WARN]    %-34s missing or outdated (rebuild via apps/popovers/build.sh)\n" "hypr-popover"
     else
         printf "  [OK]      %-34s up to date\n" "hypr-popover"
     fi
     if plugin_needs_build "$REPO_ROOT/apps/screenshot/hypr-freeze-overlay" \
-        "$REPO_ROOT/apps/screenshot/freeze_overlay.cpp"; then
+        "$REPO_ROOT/apps/screenshot/freeze_overlay.cpp" \
+        "$REPO_ROOT/apps/screenshot/build.sh"; then
         printf "  [WARN]    %-34s missing or outdated (rebuild via apps/screenshot/build.sh)\n" "hypr-freeze-overlay"
     else
         printf "  [OK]      %-34s up to date\n" "hypr-freeze-overlay"
     fi
     if plugin_needs_build "$REPO_ROOT/apps/settings/hypr-settings" \
-        "$REPO_ROOT/apps/settings/hypr_settings.cpp"; then
+        "$REPO_ROOT/apps/settings/hypr_settings.cpp" \
+        "$REPO_ROOT/apps/settings/build.sh"; then
         printf "  [WARN]    %-34s missing or outdated (rebuild via apps/settings/build.sh)\n" "hypr-settings"
     else
         printf "  [OK]      %-34s up to date\n" "hypr-settings"
@@ -424,8 +467,9 @@ check_deps() {
             printf "  [OK]      %-34s installed\n" "JetBrainsMono Nerd Font"
         else
             MISSING_REQ_COUNT=$((MISSING_REQ_COUNT + 1))
-            printf "  [MISSING] %-34s install JetBrainsMono Nerd Font into ~/.local/share/fonts/ (apt base: fonts-jetbrains-mono)\n" "JetBrainsMono Nerd Font"
-            add_missing_apt "fonts-jetbrains-mono"
+            printf "  [MISSING] %-34s manual install required (apt fonts-jetbrains-mono lacks Nerd glyphs)\n" "JetBrainsMono Nerd Font"
+            echo "            Download JetBrainsMono.tar.xz from https://github.com/ryanoasis/nerd-fonts/releases/latest"
+            echo "            Extract into ~/.local/share/fonts/JetBrainsMono/ and run: fc-cache -fv"
         fi
         if grep -qi "Noto Sans" <<< "$fc_families"; then
             printf "  [OK]      %-34s installed (Cyrillic/Mongolian fallback)\n" "Noto Sans"
@@ -435,7 +479,8 @@ check_deps() {
             add_missing_apt "fonts-noto-core"
         fi
     else
-        printf "  [WARN]    %-34s fc-list missing (apt: fontconfig)\n" "fontconfig"
+        MISSING_REQ_COUNT=$((MISSING_REQ_COUNT + 1))
+        printf "  [MISSING] %-34s fc-list missing (apt: fontconfig)\n" "fontconfig"
         add_missing_apt "fontconfig"
     fi
 
@@ -454,6 +499,18 @@ check_deps() {
         add_missing_apt "papirus-icon-theme"
     fi
     check_cursor_themes
+    local wall_dir="$HOME/Pictures/wallpapers"
+    if [ -d "$wall_dir" ]; then
+        local w_first
+        w_first="$(find "$wall_dir" -maxdepth 2 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) -print -quit 2>/dev/null || true)"
+        if [ -n "$w_first" ]; then
+            printf "  [OK]      %-34s image(s) present in %s\n" "Wallpapers" "$wall_dir"
+        else
+            printf "  [INFO]    %-34s %s is empty — add images for wallpaper rendering\n" "Wallpapers" "$wall_dir"
+        fi
+    else
+        printf "  [INFO]    %-34s %s not found — create and add images for wallpaper rendering\n" "Wallpapers" "$wall_dir"
+    fi
 
     echo ""
     echo "=== [5] Base & User Apps (GNOME Ecosystem Only) ==="
@@ -614,7 +671,8 @@ build_cffi_plugins() {
 
     if plugin_needs_build "$REPO_ROOT/apps/taskbar/libgrouped_taskbar.so" \
         "$REPO_ROOT/apps/taskbar/grouped_taskbar.cpp" \
-        "$REPO_ROOT/apps/common/waybar_cffi_module.h"; then
+        "$REPO_ROOT/apps/common/waybar_cffi_module.h" \
+        "$REPO_ROOT/apps/taskbar/build.sh"; then
         if [ -f "$REPO_ROOT/apps/taskbar/build.sh" ]; then
             echo "Building libgrouped_taskbar.so..."
             bash "$REPO_ROOT/apps/taskbar/build.sh"
@@ -626,7 +684,8 @@ build_cffi_plugins() {
 
     if plugin_needs_build "$REPO_ROOT/apps/workspaces/libsliding_workspaces.so" \
         "$REPO_ROOT/apps/workspaces/sliding_workspaces.cpp" \
-        "$REPO_ROOT/apps/common/waybar_cffi_module.h"; then
+        "$REPO_ROOT/apps/common/waybar_cffi_module.h" \
+        "$REPO_ROOT/apps/workspaces/build.sh"; then
         if [ -f "$REPO_ROOT/apps/workspaces/build.sh" ]; then
             echo "Building libsliding_workspaces.so..."
             bash "$REPO_ROOT/apps/workspaces/build.sh"
@@ -641,54 +700,53 @@ build_cffi_plugins() {
     fi
 }
 
+build_one_native_app() {
+    local label="$1"
+    local bin_path="$2"
+    local src_path="$3"
+    local build_sh="$4"
+    shift 4
+    local mod missing=0
+    for mod in "$@"; do
+        if ! pkg-config --exists "$mod" 2>/dev/null; then
+            echo "  [WARN] Skipping $label — missing pkg-config module '$mod'."
+            missing=1
+        fi
+    done
+    [ "$missing" -eq 0 ] || return 0
+    if [ -f "$build_sh" ] && plugin_needs_build "$bin_path" "$src_path" "$build_sh"; then
+        echo "Building $label..."
+        bash "$build_sh"
+    else
+        echo "Up to date: $bin_path"
+    fi
+}
+
 build_native_apps() {
     if ! has_bin g++ || ! has_bin pkg-config; then
         echo "  [WARN] g++ or pkg-config missing — cannot build native GTK4 apps yet."
         return 0
     fi
-    local mod
-    for mod in gtk4 gtk4-layer-shell-0 jsoncpp gdk-pixbuf-2.0 libpng; do
-        if ! pkg-config --exists "$mod" 2>/dev/null; then
-            echo "  [WARN] pkg-config module '$mod' missing — install dev headers before building native GTK4 apps."
-            return 0
-        fi
-    done
-
-    if [ -f "$REPO_ROOT/apps/powermenu/build.sh" ] && plugin_needs_build \
+    build_one_native_app "hypr-powermenu" \
         "$REPO_ROOT/apps/powermenu/hypr-powermenu" \
-        "$REPO_ROOT/apps/powermenu/powermenu.cpp"; then
-        echo "Building hypr-powermenu..."
-        bash "$REPO_ROOT/apps/powermenu/build.sh"
-    else
-        echo "Up to date: $REPO_ROOT/apps/powermenu/hypr-powermenu"
-    fi
-
-    if [ -f "$REPO_ROOT/apps/popovers/build.sh" ] && plugin_needs_build \
+        "$REPO_ROOT/apps/powermenu/powermenu.cpp" \
+        "$REPO_ROOT/apps/powermenu/build.sh" \
+        gtk4-layer-shell-0 gtk4 jsoncpp
+    build_one_native_app "hypr-popover" \
         "$REPO_ROOT/apps/popovers/hypr-popover" \
-        "$REPO_ROOT/apps/popovers/quick_popover.cpp"; then
-        echo "Building hypr-popover..."
-        bash "$REPO_ROOT/apps/popovers/build.sh"
-    else
-        echo "Up to date: $REPO_ROOT/apps/popovers/hypr-popover"
-    fi
-
-    if [ -f "$REPO_ROOT/apps/screenshot/build.sh" ] && plugin_needs_build \
+        "$REPO_ROOT/apps/popovers/quick_popover.cpp" \
+        "$REPO_ROOT/apps/popovers/build.sh" \
+        gtk4-layer-shell-0 gtk4
+    build_one_native_app "hypr-freeze-overlay" \
         "$REPO_ROOT/apps/screenshot/hypr-freeze-overlay" \
-        "$REPO_ROOT/apps/screenshot/freeze_overlay.cpp"; then
-        echo "Building hypr-freeze-overlay..."
-        bash "$REPO_ROOT/apps/screenshot/build.sh"
-    else
-        echo "Up to date: $REPO_ROOT/apps/screenshot/hypr-freeze-overlay"
-    fi
-
-    if [ -f "$REPO_ROOT/apps/settings/build.sh" ] && plugin_needs_build \
+        "$REPO_ROOT/apps/screenshot/freeze_overlay.cpp" \
+        "$REPO_ROOT/apps/screenshot/build.sh" \
+        gtk4-layer-shell-0 gtk4 gdk-pixbuf-2.0 jsoncpp
+    build_one_native_app "hypr-settings" \
         "$REPO_ROOT/apps/settings/hypr-settings" \
-        "$REPO_ROOT/apps/settings/hypr_settings.cpp"; then
-        echo "Building hypr-settings..."
-        bash "$REPO_ROOT/apps/settings/build.sh"
-    else
-        echo "Up to date: $REPO_ROOT/apps/settings/hypr-settings"
-    fi
+        "$REPO_ROOT/apps/settings/hypr_settings.cpp" \
+        "$REPO_ROOT/apps/settings/build.sh" \
+        gtk4 jsoncpp
 }
 
 TARGETS=(hypr waybar rofi swaync)
@@ -804,6 +862,13 @@ EOF
 
     echo ""
     echo "=== Post-Apply Check ==="
+    case ":$PATH:" in
+        *":$LOCAL_BIN:"*) ;;
+        *)
+            echo "  [WARN] $LOCAL_BIN is not currently on PATH — add to ~/.profile or ~/.bashrc:"
+            echo "         export PATH=\"\$HOME/.local/bin:\$PATH\""
+            ;;
+    esac
     check_cursor_themes
     if has_bin rfkill && rfkill list bluetooth 2>/dev/null | grep -qi 'Soft blocked: yes'; then
         echo "  [WARN] Bluetooth is soft-blocked — run: rfkill unblock bluetooth"
@@ -815,13 +880,29 @@ EOF
 install_greeter() {
     local src="$REPO_ROOT/greeter/sddm-enkush"
     local dest="/usr/share/sddm/themes/sddm-enkush"
+    echo "=== SDDM Qt6 QML Dependency Check ==="
+    local qpkg missing_qml=()
+    for qpkg in sddm qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-window; do
+        if pkg_installed "$qpkg"; then
+            printf "  [OK]      %-34s %s\n" "$qpkg" "$(pkg_version "$qpkg")"
+        else
+            printf "  [MISSING] %-34s apt: %s\n" "$qpkg" "$qpkg"
+            missing_qml+=("$qpkg")
+        fi
+    done
+    if [ "${#missing_qml[@]}" -gt 0 ]; then
+        echo "  NOTE: Install missing greeter packages first:"
+        echo "        sudo apt install ${missing_qml[*]}"
+    fi
+    echo ""
     echo "This will copy $src to $dest (requires sudo) and will NOT alter GDM automatically."
     read -r -p "Proceed with opt-in SDDM theme copy? [y/N] " reply
     case "$reply" in
         [yY]|[yY][eE][sS])
             sudo mkdir -p /usr/share/sddm/themes
             sudo cp -r "$src" "$dest"
-            echo "Copied to $dest. See greeter/README.md to enable Current=sddm-enkush."
+            echo "Copied to $dest. Add '[Theme]\\nCurrent=sddm-enkush' in /etc/sddm.conf.d/10-enkush.conf"
+            echo "and enable SDDM when ready: sudo systemctl enable sddm"
             ;;
         *)
             echo "Aborted. No changes made."
