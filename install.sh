@@ -289,7 +289,7 @@ check_deps() {
     fi
 
     echo ""
-    echo "=== [2] Waybar, GTK4 Python Runtime & CFFI Build Deps ==="
+    echo "=== [2] Waybar, CFFI Plugins & Native GTK4 App Build Deps ==="
     if has_bin waybar; then
         local wb_path wb_ver
         wb_path="$(bin_path waybar)"
@@ -331,22 +331,33 @@ check_deps() {
         printf "  [OK]      %-34s up to date\n" "libsliding_workspaces.so"
     fi
 
-    if python3 -c "import gi; gi.require_version('Gtk','4.0'); from gi.repository import Gtk" >/dev/null 2>&1; then
-        printf "  [OK]      %-34s python3-gi + gir1.2-gtk-4.0\n" "Python GTK4 GI"
+    if plugin_needs_build "$REPO_ROOT/apps/powermenu/hypr-powermenu" \
+        "$REPO_ROOT/apps/powermenu/powermenu.cpp"; then
+        printf "  [WARN]    %-34s missing or outdated (rebuild via apps/powermenu/build.sh)\n" "hypr-powermenu"
     else
-        MISSING_REQ_COUNT=$((MISSING_REQ_COUNT + 1))
-        printf "  [MISSING] %-34s apt: python3-gi gir1.2-gtk-4.0\n" "Python GTK4 GI"
-        add_missing_apt "python3-gi"
-        add_missing_apt "gir1.2-gtk-4.0"
+        printf "  [OK]      %-34s up to date\n" "hypr-powermenu"
     fi
-    if python3 -c "import gi; gi.require_version('Gtk4LayerShell','1.0'); from gi.repository import Gtk4LayerShell" >/dev/null 2>&1; then
-        printf "  [OK]      %-34s gir1.2-gtk4layershell-1.0\n" "GTK4 Layer Shell GI"
+    if plugin_needs_build "$REPO_ROOT/apps/popovers/hypr-popover" \
+        "$REPO_ROOT/apps/popovers/quick_popover.cpp"; then
+        printf "  [WARN]    %-34s missing or outdated (rebuild via apps/popovers/build.sh)\n" "hypr-popover"
     else
-        MISSING_REQ_COUNT=$((MISSING_REQ_COUNT + 1))
-        printf "  [MISSING] %-34s apt: libgtk4-layer-shell0 gir1.2-gtk4layershell-1.0\n" "GTK4 Layer Shell GI"
-        add_missing_apt "libgtk4-layer-shell0"
-        add_missing_apt "gir1.2-gtk4layershell-1.0"
+        printf "  [OK]      %-34s up to date\n" "hypr-popover"
     fi
+    if plugin_needs_build "$REPO_ROOT/apps/screenshot/hypr-freeze-overlay" \
+        "$REPO_ROOT/apps/screenshot/freeze_overlay.cpp"; then
+        printf "  [WARN]    %-34s missing or outdated (rebuild via apps/screenshot/build.sh)\n" "hypr-freeze-overlay"
+    else
+        printf "  [OK]      %-34s up to date\n" "hypr-freeze-overlay"
+    fi
+    if plugin_needs_build "$REPO_ROOT/apps/settings/hypr-settings" \
+        "$REPO_ROOT/apps/settings/hypr_settings.cpp"; then
+        printf "  [WARN]    %-34s missing or outdated (rebuild via apps/settings/build.sh)\n" "hypr-settings"
+    else
+        printf "  [OK]      %-34s up to date\n" "hypr-settings"
+    fi
+
+    check_pkg_row "libgtk-4-1 runtime (native apps)" "libgtk-4-1"
+    check_pkg_row "libgtk4-layer-shell0 runtime" "libgtk4-layer-shell0"
     check_pkg_row "libadwaita GI (SwayNC/GTK4)" "gir1.2-adw-1" opt
 
     echo ""
