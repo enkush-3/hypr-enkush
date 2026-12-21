@@ -8,6 +8,7 @@ venv/
 # Compiled native Waybar CFFI plugins and GTK4 binaries (rebuilt via apps/*/build.sh)
 *.so
 apps/powermenu/hypr-powermenu
+apps/popovers/hypr-popover
 
 # Transient logs, backups, and runtime state
 *.log

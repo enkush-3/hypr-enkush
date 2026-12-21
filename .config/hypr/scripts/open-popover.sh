@@ -57,33 +57,16 @@ if [ "$was_same_open" -eq 1 ]; then
 fi
 
 repo_root="$(hypr_repo_root)"
-pop_script="$repo_root/apps/popovers/quick_popover.py"
-if [ ! -f "$pop_script" ]; then
-    echo "Error: quick_popover.py not found at $pop_script" >&2
+pop_bin="$repo_root/apps/popovers/hypr-popover"
+if [ ! -x "$pop_bin" ]; then
+    echo "Error: hypr-popover not found or not executable at $pop_bin (run apps/popovers/build.sh)" >&2
     exit 1
 fi
 
-# Resolve libgtk4-layer-shell.so.0 dynamically so GTK4 initializes layer-shell before libwayland.
-LAYER_SHELL_LIB=""
-if command -v ldconfig >/dev/null 2>&1; then
-    LAYER_SHELL_LIB="$(ldconfig -p 2>/dev/null | awk '/libgtk4-layer-shell\.so\.0/{print $NF; exit}' || true)"
-fi
-if [ -z "$LAYER_SHELL_LIB" ] && [ -f /usr/lib/x86_64-linux-gnu/libgtk4-layer-shell.so.0 ]; then
-    LAYER_SHELL_LIB="/usr/lib/x86_64-linux-gnu/libgtk4-layer-shell.so.0"
-fi
-
-# Detach completely from Waybar's click process.
-if [ -n "$LAYER_SHELL_LIB" ]; then
-    if command -v setsid >/dev/null 2>&1; then
-        setsid -f env LD_PRELOAD="${LAYER_SHELL_LIB}${LD_PRELOAD:+:$LD_PRELOAD}" python3 "$pop_script" --mode "$mode" >/tmp/hypr-popover.log 2>&1
-    else
-        LD_PRELOAD="${LAYER_SHELL_LIB}${LD_PRELOAD:+:$LD_PRELOAD}" nohup python3 "$pop_script" --mode "$mode" >/tmp/hypr-popover.log 2>&1 </dev/null &
-    fi
+# Detach completely from Waybar's click process (libgtk4-layer-shell is linked natively).
+if command -v setsid >/dev/null 2>&1; then
+    setsid -f "$pop_bin" --mode "$mode" >/tmp/hypr-popover.log 2>&1
 else
-    if command -v setsid >/dev/null 2>&1; then
-        setsid -f python3 "$pop_script" --mode "$mode" >/tmp/hypr-popover.log 2>&1
-    else
-        nohup python3 "$pop_script" --mode "$mode" >/tmp/hypr-popover.log 2>&1 </dev/null &
-    fi
+    nohup "$pop_bin" --mode "$mode" >/tmp/hypr-popover.log 2>&1 </dev/null &
 fi
 exit 0
