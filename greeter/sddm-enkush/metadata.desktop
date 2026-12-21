@@ -1,0 +1,15 @@
+[SddmGreeterTheme]
+Name=sddm-enkush
+Description=Slanted electric-violet SDDM greeter matching hyprland-enkush and images/wlogout.jpeg
+Author=hyprland-enkush
+Copyright=(c) 2026
+License=MIT
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/sddm/sddm
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=translations
+Theme-Id=sddm-enkush
+Theme-API=2.0
+QtVersion=6
