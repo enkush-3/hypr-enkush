@@ -61,9 +61,9 @@ resolve_layer_shell() {
 }
 
 run_freeze_select() {
-    local repo_root overlay_script ls_lib
+    local repo_root overlay_bin
     repo_root="$(hypr_repo_root)"
-    overlay_script="$repo_root/apps/screenshot/freeze_overlay.py"
+    overlay_bin="$repo_root/apps/screenshot/hypr-freeze-overlay"
     mkdir -p "$HYPR_XDG_RUNTIME"
     write_state
 
@@ -71,14 +71,8 @@ run_freeze_select() {
     grim "$freeze_png"
     [ "$canceled" -eq 1 ] && exit 130
 
-    if [ -f "$overlay_script" ]; then
-        ls_lib="$(resolve_layer_shell)"
-        if [ -n "$ls_lib" ]; then
-            LD_PRELOAD="${ls_lib}${LD_PRELOAD:+:$LD_PRELOAD}" \
-                python3 "$overlay_script" --image "$freeze_png" --out "$out_file" >/tmp/hypr-screenshot.log 2>&1 &
-        else
-            python3 "$overlay_script" --image "$freeze_png" --out "$out_file" >/tmp/hypr-screenshot.log 2>&1 &
-        fi
+    if [ -x "$overlay_bin" ]; then
+        "$overlay_bin" --image "$freeze_png" --out "$out_file" >/tmp/hypr-screenshot.log 2>&1 &
         overlay_pid=$!
         write_state
         local rc=0
@@ -91,7 +85,7 @@ run_freeze_select() {
         return 0
     fi
 
-    # Fallback if overlay script missing: slurp + magick crop from frozen PNG.
+    # Fallback if overlay binary missing: slurp + magick crop from frozen PNG.
     local geom
     geom="$(slurp 2>/dev/null || true)"
     if [ -z "$geom" ] || [ "$canceled" -eq 1 ]; then

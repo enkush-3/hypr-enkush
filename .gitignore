@@ -9,6 +9,7 @@ venv/
 *.so
 apps/powermenu/hypr-powermenu
 apps/popovers/hypr-popover
+apps/screenshot/hypr-freeze-overlay
 
 # Transient logs, backups, and runtime state
 *.log

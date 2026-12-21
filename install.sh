@@ -660,6 +660,15 @@ build_native_apps() {
     else
         echo "Up to date: $REPO_ROOT/apps/popovers/hypr-popover"
     fi
+
+    if [ -f "$REPO_ROOT/apps/screenshot/build.sh" ] && plugin_needs_build \
+        "$REPO_ROOT/apps/screenshot/hypr-freeze-overlay" \
+        "$REPO_ROOT/apps/screenshot/freeze_overlay.cpp"; then
+        echo "Building hypr-freeze-overlay..."
+        bash "$REPO_ROOT/apps/screenshot/build.sh"
+    else
+        echo "Up to date: $REPO_ROOT/apps/screenshot/hypr-freeze-overlay"
+    fi
 }
 
 TARGETS=(hypr waybar rofi swaync)
@@ -679,7 +688,7 @@ print_plan() {
         echo "  SKIP  $XDG_CFG/kitty (pass --include-kitty to link colors.conf only)"
     fi
     echo "  BUILD CFFI plugins if missing or outdated (libgrouped_taskbar.so, libsliding_workspaces.so)"
-    echo "  BUILD Native GTK4 apps if missing or outdated (hypr-powermenu, hypr-popover)"
+    echo "  BUILD Native GTK4 apps if missing or outdated (hypr-powermenu, hypr-popover, hypr-freeze-overlay)"
     echo "  REND  hypr-config.py render --render-only (preserves config/user.toml)"
     echo "  WRAP  $LOCAL_BIN/hypr-settings   -> $REPO_ROOT/apps/settings/hypr_settings.py"
     echo "  WRAP  $LOCAL_BIN/hypr-powermenu  -> $REPO_ROOT/apps/powermenu/hypr-powermenu"
@@ -768,7 +777,7 @@ EOF
         "$REPO_ROOT/apps/settings/hypr_settings.py" \
         "$REPO_ROOT/apps/powermenu/build.sh" \
         "$REPO_ROOT/apps/popovers/build.sh" \
-        "$REPO_ROOT/apps/screenshot/freeze_overlay.py" \
+        "$REPO_ROOT/apps/screenshot/build.sh" \
         "$REPO_ROOT/apps/taskbar/build.sh" \
         "$REPO_ROOT/apps/workspaces/build.sh" \
         "$REPO_ROOT"/.config/hypr/scripts/*.sh
