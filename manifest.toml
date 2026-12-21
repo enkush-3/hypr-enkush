@@ -54,7 +54,7 @@ user = "config/user.toml"
 
 [wrappers]
 hypr-settings = "apps/settings/hypr_settings.py"
-hypr-powermenu = "apps/powermenu/powermenu.py"
+hypr-powermenu = "apps/powermenu/hypr-powermenu"
 hypr-config = "scripts/hypr-config.py"
 
 [presets]

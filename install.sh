@@ -306,9 +306,13 @@ check_deps() {
     fi
     check_bin_row "g++" "g++" "g++"
     check_bin_row "pkg-config" "pkg-config" "pkg-config"
-    check_pc_row "GTK3 dev (build.sh)" "gtk+-3.0" "libgtk-3-dev"
+    check_pc_row "GTK3 dev (Waybar CFFI)" "gtk+-3.0" "libgtk-3-dev"
+    check_pc_row "GTK4 dev (native apps)" "gtk4" "libgtk-4-dev"
+    check_pc_row "gtk4-layer-shell dev (native)" "gtk4-layer-shell-0" "libgtk4-layer-shell-dev"
     check_pc_row "GIO/GLib dev (build.sh)" "gio-unix-2.0" "libglib2.0-dev"
     check_pc_row "jsoncpp dev (build.sh)" "jsoncpp" "libjsoncpp-dev"
+    check_pc_row "gdk-pixbuf dev (screenshot)" "gdk-pixbuf-2.0" "libgdk-pixbuf-2.0-dev"
+    check_pc_row "libpng dev (screenshot)" "libpng" "libpng-dev"
     check_pc_row "gtkmm-3.0 dev (Waybar build)" "gtkmm-3.0" "libgtkmm-3.0-dev" opt
     check_pc_row "libcurl dev (Waybar build)" "libcurl" "libcurl4-openssl-dev" opt
 
@@ -626,6 +630,29 @@ build_cffi_plugins() {
     fi
 }
 
+build_native_apps() {
+    if ! has_bin g++ || ! has_bin pkg-config; then
+        echo "  [WARN] g++ or pkg-config missing — cannot build native GTK4 apps yet."
+        return 0
+    fi
+    local mod
+    for mod in gtk4 gtk4-layer-shell-0 jsoncpp gdk-pixbuf-2.0 libpng; do
+        if ! pkg-config --exists "$mod" 2>/dev/null; then
+            echo "  [WARN] pkg-config module '$mod' missing — install dev headers before building native GTK4 apps."
+            return 0
+        fi
+    done
+
+    if [ -f "$REPO_ROOT/apps/powermenu/build.sh" ] && plugin_needs_build \
+        "$REPO_ROOT/apps/powermenu/hypr-powermenu" \
+        "$REPO_ROOT/apps/powermenu/powermenu.cpp"; then
+        echo "Building hypr-powermenu..."
+        bash "$REPO_ROOT/apps/powermenu/build.sh"
+    else
+        echo "Up to date: $REPO_ROOT/apps/powermenu/hypr-powermenu"
+    fi
+}
+
 TARGETS=(hypr waybar rofi swaync)
 
 print_plan() {
@@ -643,9 +670,10 @@ print_plan() {
         echo "  SKIP  $XDG_CFG/kitty (pass --include-kitty to link colors.conf only)"
     fi
     echo "  BUILD CFFI plugins if missing or outdated (libgrouped_taskbar.so, libsliding_workspaces.so)"
+    echo "  BUILD Native GTK4 apps if missing or outdated (hypr-powermenu)"
     echo "  REND  hypr-config.py render --render-only (preserves config/user.toml)"
     echo "  WRAP  $LOCAL_BIN/hypr-settings   -> $REPO_ROOT/apps/settings/hypr_settings.py"
-    echo "  WRAP  $LOCAL_BIN/hypr-powermenu  -> $REPO_ROOT/apps/powermenu/powermenu.py"
+    echo "  WRAP  $LOCAL_BIN/hypr-powermenu  -> $REPO_ROOT/apps/powermenu/hypr-powermenu"
     echo "  WRAP  $LOCAL_BIN/hypr-config     -> $REPO_ROOT/scripts/hypr-config.py"
     echo "  MKDIR $XDG_DATA/hyprland-enkush/applications $XDG_CACHE/hyprland-enkush"
     echo "  NOTE  GNOME dconf/gsettings, config/user.toml, and wallpapers are NEVER overwritten."
@@ -662,6 +690,7 @@ apply_install() {
     mkdir -p "$XDG_CFG" "$LOCAL_BIN" "$XDG_DATA/hyprland-enkush/applications" "$XDG_CACHE/hyprland-enkush"
 
     build_cffi_plugins
+    build_native_apps
 
     # Render fresh configs inside repo without overwriting config/user.toml.
     python3 "$REPO_ROOT/scripts/hypr-config.py" render --render-only
@@ -718,17 +747,7 @@ EOF
     cat > "$LOCAL_BIN/hypr-powermenu" <<EOF
 #!/usr/bin/env bash
 export PATH="\$HOME/.local/bin:/usr/local/bin:\$PATH"
-LAYER_SHELL_LIB=""
-if command -v ldconfig >/dev/null 2>&1; then
-    LAYER_SHELL_LIB="\$(ldconfig -p 2>/dev/null | awk '/libgtk4-layer-shell\\.so\\.0/{print \$NF; exit}' || true)"
-fi
-if [ -z "\$LAYER_SHELL_LIB" ] && [ -f /usr/lib/x86_64-linux-gnu/libgtk4-layer-shell.so.0 ]; then
-    LAYER_SHELL_LIB="/usr/lib/x86_64-linux-gnu/libgtk4-layer-shell.so.0"
-fi
-if [ -n "\$LAYER_SHELL_LIB" ]; then
-    export LD_PRELOAD="\${LAYER_SHELL_LIB}\${LD_PRELOAD:+:\$LD_PRELOAD}"
-fi
-exec python3 "$REPO_ROOT/apps/powermenu/powermenu.py" "\$@"
+exec "$REPO_ROOT/apps/powermenu/hypr-powermenu" "\$@"
 EOF
     cat > "$LOCAL_BIN/hypr-config" <<EOF
 #!/usr/bin/env bash
@@ -738,7 +757,7 @@ EOF
     chmod +x "$LOCAL_BIN/hypr-settings" "$LOCAL_BIN/hypr-powermenu" "$LOCAL_BIN/hypr-config"
     chmod +x "$REPO_ROOT/install.sh" "$REPO_ROOT/scripts/hypr-config.py" \
         "$REPO_ROOT/apps/settings/hypr_settings.py" \
-        "$REPO_ROOT/apps/powermenu/powermenu.py" \
+        "$REPO_ROOT/apps/powermenu/build.sh" \
         "$REPO_ROOT/apps/popovers/quick_popover.py" \
         "$REPO_ROOT/apps/screenshot/freeze_overlay.py" \
         "$REPO_ROOT/apps/taskbar/build.sh" \

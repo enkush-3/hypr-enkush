@@ -5,8 +5,9 @@ __pycache__/
 .venv/
 venv/
 
-# Compiled native Waybar CFFI plugins (rebuilt locally via apps/*/build.sh)
+# Compiled native Waybar CFFI plugins and GTK4 binaries (rebuilt via apps/*/build.sh)
 *.so
+apps/powermenu/hypr-powermenu
 
 # Transient logs, backups, and runtime state
 *.log
