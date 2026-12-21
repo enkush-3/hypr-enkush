@@ -1,0 +1,86 @@
+{
+  "$schema": "/etc/xdg/swaync/configSchema.json",
+  "positionX": "right",
+  "positionY": "top",
+  "layer": "overlay",
+  "control-center-layer": "overlay",
+  "layer-shell": true,
+  "cssPriority": "user",
+  "ignore-gtk-theme": true,
+  "control-center-margin-top": 8,
+  "control-center-margin-bottom": 10,
+  "control-center-margin-right": 10,
+  "control-center-margin-left": 0,
+  "notification-2fa-action": true,
+  "notification-inline-replies": false,
+  "notification-icon-size": 48,
+  "notification-body-image-height": 100,
+  "notification-body-image-width": 200,
+  "timeout": 6,
+  "timeout-low": 3,
+  "timeout-critical": 0,
+  "fit-to-screen": false,
+  "relative-timestamps": true,
+  "control-center-width": 380,
+  "control-center-height": 580,
+  "notification-window-width": 380,
+  "keyboard-shortcuts": true,
+  "image-visibility": "when-available",
+  "transition-time": 160,
+  "hide-on-clear": false,
+  "hide-on-action": true,
+  "script-fail-notify": true,
+  "widgets": [
+    "menubar#header",
+    "dnd",
+    "buttons-grid",
+    "notifications",
+    "label"
+  ],
+  "widget-config": {
+    "menubar#header": {
+      "buttons#header-title": {
+        "position": "left",
+        "actions": [
+          {
+            "label": "󰂚  NOTIFICATIONS",
+            "command": "true"
+          }
+        ]
+      },
+      "buttons#header-close": {
+        "position": "right",
+        "actions": [
+          {
+            "label": "󰅖",
+            "command": "swaync-client --close-panel"
+          }
+        ]
+      }
+    },
+    "dnd": {
+      "text": "Do Not Disturb"
+    },
+    "buttons-grid": {
+      "buttons-per-row": 3,
+      "actions": [
+        {
+          "label": "󰖩 Wi-Fi",
+          "command": "sh -c 'export PATH=\"$HOME/.local/bin:/usr/local/bin:$PATH\"; exec \"$HOME/.config/hypr/scripts/open-popover.sh\" wifi'"
+        },
+        {
+          "label": "󰂯 Bluetooth",
+          "command": "sh -c 'export PATH=\"$HOME/.local/bin:/usr/local/bin:$PATH\"; exec \"$HOME/.config/hypr/scripts/open-popover.sh\" bluetooth'"
+        },
+        {
+          "label": "󰩺 Clear All",
+          "command": "swaync-client -C"
+        }
+      ]
+    },
+    "label": {
+      "max-lines": 1,
+      "text": "[Super+C] Close"
+    }
+  }
+}

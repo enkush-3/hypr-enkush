@@ -1,0 +1,170 @@
+{
+  "theme": {
+    "primary_preset": "ember_peach",
+    "custom_primary_hex": "",
+    "mode": "dark",
+    "sync_gtk_apps": true,
+    "resolved_primary": "#F97316",
+    "palette": {
+      "mode": "dark",
+      "primary": "#F97316",
+      "primary_raw": "#F97316",
+      "primary_soft": "#FCB137",
+      "primary_bright": "#FEB058",
+      "primary_dim": "#68361B",
+      "primary_tint": "#FEE9DA",
+      "primary_glow": "#FF9043",
+      "primary_text": "#F97316",
+      "primary_border": "#F97316",
+      "on_primary": "#0B0D18",
+      "on_primary_tint": "#0F172A",
+      "badge_accent": "#FFA262",
+      "bg": "#0F111E",
+      "mantle": "#0B0D18",
+      "surface": "#171B2E",
+      "surface_alt": "#1F243D",
+      "overlay": "#2B3252",
+      "text": "#F1F5F9",
+      "subtext": "#94A3B8",
+      "shadow_css": "rgba(0, 0, 0, 0.45)",
+      "critical": "#EF4444",
+      "critical_soft": "#4E1F29",
+      "warning": "#F59E0B",
+      "success": "#10B981"
+    },
+    "presets": [
+      {
+        "name": "electric_violet",
+        "index": 1,
+        "label": "Electric Violet",
+        "primary": "#7C3AED",
+        "description": "Default vibrant electric violet matching the reference suite",
+        "is_default": true
+      },
+      {
+        "name": "cobalt_blue",
+        "index": 2,
+        "label": "Cobalt Blue",
+        "primary": "#3B82F6",
+        "description": "Crisp cobalt blue accent on deep navy surfaces",
+        "is_default": false
+      },
+      {
+        "name": "cyber_teal",
+        "index": 3,
+        "label": "Cyber Teal",
+        "primary": "#14B8A6",
+        "description": "Clean cyber teal accent with high contrast",
+        "is_default": false
+      },
+      {
+        "name": "ember_peach",
+        "index": 4,
+        "label": "Ember Peach",
+        "primary": "#F97316",
+        "description": "Warm ember orange accent on cool dark surfaces",
+        "is_default": false
+      },
+      {
+        "name": "neon_rose",
+        "index": 5,
+        "label": "Neon Rose",
+        "primary": "#F43F5E",
+        "description": "Vivid neon rose accent with strong legibility",
+        "is_default": false
+      }
+    ]
+  },
+  "typography": {
+    "font_family": "JetBrainsMono Nerd Font",
+    "fallback_font": "Noto Sans",
+    "ui_font_size": 12,
+    "bar_font_size": 12,
+    "lock_clock_size": 84
+  },
+  "appearance": {
+    "gaps_in": 0,
+    "gaps_out": 0,
+    "rounding": 0,
+    "border_size": 2,
+    "modal_rounding": 12,
+    "modal_border_size": 2,
+    "modal_blur_enabled": true,
+    "modal_opacity": 0.91,
+    "blur_enabled": true,
+    "blur_passes": 2,
+    "blur_size": 6,
+    "bar_opacity": 1.0,
+    "shadow_enabled": true,
+    "animations_enabled": true,
+    "monitor_scale": 1.66666,
+    "xwayland_force_zero_scaling": true
+  },
+  "apps": {
+    "terminal": "kitty",
+    "browser": "zen-browser",
+    "file_manager": "nautilus",
+    "gnome_settings": "env XDG_CURRENT_DESKTOP=GNOME gnome-control-center",
+    "hypr_settings": "hypr-settings",
+    "system_monitor": "kitty -e btop"
+  },
+  "keybinds": {
+    "terminal": "SUPER, Q",
+    "close_modal_or_window": "SUPER, C",
+    "app_launcher": "SUPER, R",
+    "browser": "SUPER, W",
+    "file_manager": "SUPER, E",
+    "hypr_settings": "SUPER, A",
+    "gnome_settings": "SUPER, S",
+    "lock_screen": "SUPER, L",
+    "power_menu": "SUPER, M",
+    "notifications": "SUPER, N",
+    "dnd_toggle": "SUPER SHIFT, N",
+    "toggle_layout": "SUPER, Space",
+    "toggle_floating": "SUPER, V",
+    "fullscreen": "SUPER, F",
+    "cycle_primary_color": "SUPER SHIFT, T",
+    "primary_color_menu": "SUPER CTRL, T",
+    "wallpaper_next": "SUPER SHIFT, W",
+    "wallpaper_random": "SUPER CTRL, W",
+    "screenshot_region": ", Print",
+    "screenshot_full": "SHIFT, Print"
+  },
+  "power_menu": {
+    "cooldown_seconds": 15,
+    "default_action": "lock"
+  },
+  "widgets": {
+    "weather_city": "Ulaanbaatar",
+    "kb_layouts": "us,mn",
+    "kb_xkb_toggle": "grp:alt_shift_toggle",
+    "wallpaper_dir": "$HOME/Pictures/wallpapers"
+  },
+  "icons": {
+    "icon_theme": "Papirus-Dark",
+    "app_icon_overrides": {},
+    "effective_icon_theme": "Papirus-Dark"
+  },
+  "keybind_labels": {
+    "terminal": "Super+Q",
+    "close_modal_or_window": "Super+C",
+    "app_launcher": "Super+R",
+    "browser": "Super+W",
+    "file_manager": "Super+E",
+    "hypr_settings": "Super+A",
+    "gnome_settings": "Super+S",
+    "lock_screen": "Super+L",
+    "power_menu": "Super+M",
+    "notifications": "Super+N",
+    "dnd_toggle": "Super+Shift+N",
+    "toggle_layout": "Super+Space",
+    "toggle_floating": "Super+V",
+    "fullscreen": "Super+F",
+    "cycle_primary_color": "Super+Shift+T",
+    "primary_color_menu": "Super+Ctrl+T",
+    "wallpaper_next": "Super+Shift+W",
+    "wallpaper_random": "Super+Ctrl+W",
+    "screenshot_region": "Print",
+    "screenshot_full": "Shift+Print"
+  }
+}
