@@ -570,8 +570,8 @@ case "$mode" in
             apply_wallpaper "${files[0]}" "restore"
             exit $?
         fi
-        log_err "No saved wallpaper or image files found in $wall_dir"
-        exit 1
+        log_msg "INFO: No saved wallpaper or image files found in $wall_dir (add images to set a wallpaper)"
+        exit 0
         ;;
     set)
         target="${2:-}"

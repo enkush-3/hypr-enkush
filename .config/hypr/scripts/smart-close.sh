@@ -41,9 +41,9 @@ if [ -f "$ss_state" ]; then
     [ -n "$ss_out" ] && rm -f "$ss_out"
     exit 0
 fi
-if pgrep -f '^(/[^ ]*/)?python3 .*apps/screenshot/freeze_overlay\.py' >/dev/null 2>&1 || pgrep -x slurp >/dev/null 2>&1; then
+if pgrep -x hypr-freeze-overlay >/dev/null 2>&1 || pgrep -x slurp >/dev/null 2>&1; then
     pkill -TERM -x slurp 2>/dev/null || true
-    pkill -TERM -f '^(/[^ ]*/)?python3 .*apps/screenshot/freeze_overlay\.py' 2>/dev/null || true
+    pkill -TERM -x hypr-freeze-overlay 2>/dev/null || true
     rm -f "$HYPR_XDG_RUNTIME"/hypr-freeze-*.png
     exit 0
 fi
@@ -52,8 +52,8 @@ fi
 if close_pidfile "$HYPR_XDG_RUNTIME/hypr-powermenu.pid"; then
     exit 0
 fi
-if pgrep -f 'apps/powermenu/powermenu\.py' >/dev/null 2>&1; then
-    pkill -TERM -f 'apps/powermenu/powermenu\.py' 2>/dev/null || true
+if pgrep -x hypr-powermenu >/dev/null 2>&1; then
+    pkill -TERM -x hypr-powermenu 2>/dev/null || true
     exit 0
 fi
 
@@ -73,8 +73,8 @@ done
 if [ "$closed_pop" -eq 1 ]; then
     exit 0
 fi
-if pgrep -f 'apps/popovers/quick_popover\.py' >/dev/null 2>&1; then
-    pkill -TERM -f 'apps/popovers/quick_popover\.py' 2>/dev/null || true
+if pgrep -x hypr-popover >/dev/null 2>&1; then
+    pkill -TERM -x hypr-popover 2>/dev/null || true
     exit 0
 fi
 
